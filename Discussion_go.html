@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discussion Go 🚀</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: 'var(--primary-color)',
+                        bg: 'var(--bg-color)',
+                        glass: 'var(--glass-bg)',
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #00f3ff;
+            --accent-color: #7000ff;
+            --success-color: #0aff0a;
+            --warning-color: #ffaa00;
+            --danger-color: #ff0055;
+            
+            /* 默认深色变量 */
+            --bg-color: #030305;
+            --text-main: #ffffff;
+            --text-muted: #9ca3af;
+            --glass-bg: rgba(20, 20, 25, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --input-bg: rgba(255, 255, 255, 0.05);
+            --card-inner-bg: rgba(0, 0, 0, 0.2);
+            --bg-gradient-1: rgba(112, 0, 255, 0.1);
+            --bg-gradient-2: rgba(0, 243, 255, 0.1);
+            --shadow-color: rgba(0, 0, 0, 0.3);
+            --toggle-bg: rgba(255, 255, 255, 0.1);
+        }
+
+        [data-theme="light"] {
+            --primary-color: #0077ff;
+            --accent-color: #6200ee;
+            
+            --bg-color: #f0f2f5;
+            --text-main: #1f2937;
+            --text-muted: #4b5563;
+            --glass-bg: rgba(255, 255, 255, 0.85);
+            --glass-border: rgba(0, 0, 0, 0.1);
+            --input-bg: rgba(255, 255, 255, 0.5);
+            --card-inner-bg: rgba(243, 244, 246, 0.8);
+            --bg-gradient-1: rgba(112, 0, 255, 0.05);
+            --bg-gradient-2: rgba(0, 119, 255, 0.05);
+            --shadow-color: rgba(0, 0, 0, 0.05);
+            --toggle-bg: rgba(0, 0, 0, 0.05);
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Noto Sans SC', sans-serif;
+            background-image: 
+                radial-gradient(circle at 10% 20%, var(--bg-gradient-1), transparent 40%),
+                radial-gradient(circle at 90% 80%, var(--bg-gradient-2), transparent 40%);
+            min-height: 100vh;
+            transition: background-color 0.5s ease, color 0.5s ease;
+        }
+
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            box-shadow: 0 8px 32px 0 var(--shadow-color);
+            transition: all 0.3s ease;
+        }
+
+        .modern-input {
+            background: var(--input-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-main);
+            transition: all 0.3s;
+        }
+        .modern-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(0, 243, 255, 0.1);
+        }
+        .modern-input::placeholder {
+            color: var(--text-muted);
+            opacity: 0.7;
+        }
+
+        .file-item {
+            background: var(--input-bg);
+            border: 1px solid var(--glass-border);
+        }
+
+        .cyber-btn {
+            background: linear-gradient(135deg, var(--accent-color), var(--primary-color));
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s, box-shadow 0.2s;
+            color: white; 
+        }
+        .cyber-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+        .cyber-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            filter: grayscale(0.8);
+        }
+        
+        .secondary-btn {
+            background: var(--input-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-muted);
+            transition: all 0.2s;
+        }
+        .secondary-btn:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            background: rgba(0, 243, 255, 0.05);
+        }
+        
+        /* 全网检索按钮风格 */
+        .search-btn {
+            background: linear-gradient(135deg, #ff0055, #ffaa00);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s, box-shadow 0.2s;
+            color: white;
+        }
+        .search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(255, 170, 0, 0.3);
+        }
+        .search-btn:disabled {
+            opacity: 0.7;
+            filter: grayscale(0.8);
+        }
+
+        .upload-zone {
+            border: 2px dashed var(--glass-border);
+            background-image: linear-gradient(45deg, var(--input-bg) 25%, transparent 25%, transparent 50%, var(--input-bg) 50%, var(--input-bg) 75%, transparent 75%, transparent);
+            background-size: 20px 20px;
+        }
+        .upload-zone:hover, .upload-zone.dragover {
+            border-color: var(--primary-color);
+            background-color: var(--bg-gradient-2);
+        }
+
+        /* 评分环动画 */
+        .score-circle {
+            transition: stroke-dashoffset 1.5s ease-out;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+
+        /* 结果卡片特效 */
+        .result-card {
+            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        @keyframes slideUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .reason-list li {
+            position: relative;
+            padding-left: 1.2em;
+        }
+        .reason-list li::before {
+            content: '>';
+            color: var(--primary-color);
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+        }
+        
+        /* 切换开关增强版 */
+        .theme-toggle {
+            cursor: pointer;
+            padding: 8px 16px;
+            border-radius: 99px; /* 胶囊形状 */
+            background: var(--toggle-bg);
+            border: 1px solid var(--glass-border);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-main);
+            box-shadow: 0 2px 5px var(--shadow-color);
+        }
+        .theme-toggle:hover {
+            background: var(--input-bg);
+            border-color: var(--primary-color);
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.2);
+            transform: translateY(-1px);
+        }
+        .theme-toggle svg {
+            transition: transform 0.5s;
+        }
+        .theme-toggle:hover svg {
+            transform: rotate(15deg);
+        }
+        
+        /* 滚动条 */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--text-muted); opacity: 0.3; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--primary-color); }
+
+        /* Gemini 闪烁效果 */
+        .gemini-sparkle {
+            animation: sparkle 2s infinite;
+        }
+        @keyframes sparkle {
+            0% { opacity: 0.8; }
+            50% { opacity: 1; text-shadow: 0 0 10px var(--primary-color); }
+            100% { opacity: 0.8; }
+        }
+
+        /* 上下文 Tab 切换 */
+        .context-tab {
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s;
+        }
+        .context-tab.active {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+        
+        /* 扩展区域动画 */
+        .expand-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out, opacity 0.3s ease-out;
+            opacity: 0;
+        }
+        .expand-content.open {
+            max-height: 500px; /* 大概高度，用于动画 */
+            opacity: 1;
+        }
+        
+        /* 搜索加载动画 */
+        .searching-loader {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border: 2px solid #fff;
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* API Key 模态框 */
+        #apiKeyModal {
+            backdrop-filter: blur(20px);
+            background: rgba(0,0,0,0.8);
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center p-4 md:p-8">
+
+    <!-- API Key Modal -->
+    <div id="apiKeyModal" class="fixed inset-0 z-50 flex items-center justify-center hidden">
+        <div class="glass-panel p-8 w-full max-w-md mx-4 shadow-2xl border border-[var(--primary-color)]">
+            <h2 class="text-xl font-bold mb-4 text-[var(--primary-color)] flex items-center gap-2">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path></svg>
+                配置系统密钥
+            </h2>
+            <p class="text-sm text-[var(--text-muted)] mb-4">
+                欢迎使用 Discussion Go！<br>
+                这是一个纯前端应用，需要您提供 <strong>Google Gemini API Key</strong> 才能驱动 AI 功能。<br>
+                <a href="https://aistudio.google.com/app/apikey" target="_blank" class="text-cyan-400 underline hover:text-white">点击这里免费获取 API Key &rarr;</a>
+            </p>
+            <input type="password" id="modalApiKeyInput" class="modern-input w-full p-3 rounded-lg text-sm mb-4" placeholder="粘贴您的 API Key (AIza...)">
+            <button onclick="saveApiKey()" class="cyber-btn w-full py-3 rounded font-bold">启动系统</button>
+            <p class="text-[10px] text-gray-500 mt-3 text-center">您的 Key 仅存储在本地浏览器中，不会上传至任何服务器。</p>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="w-full max-w-7xl mb-8 flex flex-col md:flex-row justify-between items-center glass-panel px-6 py-4 z-10 gap-4">
+        <div class="flex items-center gap-3 w-full md:w-auto">
+            <div class="w-2 h-10 bg-gradient-to-b from-cyan-400 to-purple-600 rounded-sm"></div>
+            <div>
+                <h1 class="text-2xl font-bold tracking-wider flex items-center gap-2">
+                    Discussion Go 🚀
+                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 text-white font-normal shadow-md">Powered by Gemini</span>
+                </h1>
+                <p class="text-sm text-[var(--text-muted)] mt-1 font-medium tracking-wide">Judge references！一键助力学术论文讨论撰写</p>
+            </div>
+        </div>
+        
+        <div class="flex items-center gap-4 w-full md:w-auto justify-between md:justify-end">
+            <!-- 密钥重置按钮 -->
+            <button onclick="resetApiKey()" class="text-[10px] text-[var(--text-muted)] hover:text-red-400 underline">重置 Key</button>
+            
+            <div class="hidden md:block text-xs text-cyan-500 font-medium">系统状态：联网就绪 // Gemini Online</div>
+            
+            <!-- 增强版主题切换按钮 -->
+            <button onclick="toggleTheme()" class="theme-toggle group" title="点击切换深色/浅色模式">
+                <span id="themeLabel" class="text-xs font-bold uppercase tracking-wider group-hover:text-[var(--primary-color)] transition-colors">深色模式</span>
+                <!-- Sun Icon (Light Mode Active) -->
+                <svg id="sunIcon" class="w-5 h-5 hidden text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                <!-- Moon Icon (Dark Mode Active) -->
+                <svg id="moonIcon" class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Grid -->
+    <main class="w-full max-w-7xl grid grid-cols-1 lg:grid-cols-12 gap-6 mb-12">
+        
+        <!-- 左侧：我的论文 (占4列) -->
+        <section class="lg:col-span-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between px-1">
+                <h2 class="text-sm font-bold text-[var(--text-main)] flex items-center gap-2">
+                    <span class="w-1.5 h-1.5 bg-cyan-400 rounded-full"></span> 
+                    我的论文
+                </h2>
+            </div>
+            
+            <div class="glass-panel flex flex-col p-5 gap-4 h-[750px] overflow-y-auto">
+                
+                <!-- 1. 论文题目 (必填) -->
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-[var(--text-muted)] flex items-center gap-1">
+                        论文题目 <span class="text-red-500">*</span>
+                    </label>
+                    <input type="text" id="paperTitleInput" 
+                        class="modern-input w-full p-3 rounded-lg text-sm"
+                        placeholder="例如：基于强化学习的异构多机器人协同路径规划研究">
+                </div>
+
+                <!-- 2. 关键词 (必填) -->
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-[var(--text-muted)] flex justify-between items-center">
+                        <div>关键词 <span class="text-red-500">*</span></div>
+                        <button onclick="optimizeKeywords()" id="optimizeBtn" class="text-[10px] text-cyan-400 hover:text-white transition-colors flex items-center gap-1">
+                            <span>✨ AI 智能优化</span>
+                        </button>
+                    </label>
+                    <div class="relative">
+                        <input type="text" id="keywordsInput" 
+                            class="modern-input w-full p-3 rounded-lg text-sm pr-8"
+                            placeholder="例如：强化学习；多智能体；动态避障">
+                        <div id="keywordsLoader" class="absolute right-3 top-3 hidden">
+                            <svg class="animate-spin h-4 w-4 text-cyan-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. 核心观点 (必填) -->
+                <div class="space-y-1 flex-col flex">
+                    <label class="text-xs font-bold text-[var(--text-muted)] flex items-center gap-1">
+                        当前段落核心观点 <span class="text-red-500">*</span>
+                    </label>
+                    <textarea id="pointInput" 
+                        class="modern-input w-full h-32 p-3 rounded-lg resize-none text-sm leading-relaxed"
+                        placeholder="在此输入您当前正在论证的观点..."></textarea>
+                </div>
+
+                <div class="border-t border-[var(--glass-border)] my-1"></div>
+
+                <!-- 4. 上下文补充 (非必填) -->
+                <div class="space-y-2 flex-1 flex flex-col">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-bold text-[var(--text-muted)]">上下文情境补充 (选填)</label>
+                        <div class="flex gap-3 text-[10px]">
+                            <span id="tabText" onclick="switchContextMode('text')" class="context-tab active text-[var(--text-muted)] hover:text-[var(--text-main)]">手动输入</span>
+                            <span id="tabFile" onclick="switchContextMode('file')" class="context-tab text-[var(--text-muted)] hover:text-[var(--text-main)]">上传初稿</span>
+                        </div>
+                    </div>
+
+                    <!-- 模式 A: 文本输入 -->
+                    <div id="contextTextMode" class="flex flex-col gap-2 flex-1">
+                        <textarea id="precedingInput" 
+                            class="modern-input w-full h-20 p-2 rounded-lg resize-none text-xs leading-relaxed"
+                            placeholder="[上文] 请输入核心观点的上文铺垫..."></textarea>
+                        <textarea id="followingInput" 
+                            class="modern-input w-full h-20 p-2 rounded-lg resize-none text-xs leading-relaxed"
+                            placeholder="[下文] 请输入核心观点的下文衔接..."></textarea>
+                    </div>
+
+                    <!-- 模式 B: 文件上传 -->
+                    <div id="contextFileMode" class="hidden flex-1 relative">
+                        <div id="draftDropZone" class="upload-zone w-full h-full rounded-lg flex flex-col items-center justify-center cursor-pointer group transition-all p-4">
+                            <svg class="w-6 h-6 text-[var(--text-muted)] mb-2 group-hover:text-cyan-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                            <p class="text-xs text-[var(--text-main)] font-medium text-center" id="draftFileName">点击上传论文初稿 PDF</p>
+                            <p class="text-[10px] text-[var(--text-muted)] mt-1">仅用于综合上下文研判</p>
+                            <input type="file" id="draftInput" accept=".pdf" class="hidden">
+                        </div>
+                        <!-- 解析状态 -->
+                        <div id="draftStatus" class="absolute bottom-2 right-2 text-[10px] hidden">
+                            <span class="text-green-500">已解析</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 右侧：拟引用参考文献 (占8列) -->
+        <section class="lg:col-span-8 flex flex-col gap-3">
+            <div class="flex items-center justify-between px-1">
+                <h2 class="text-sm font-bold text-[var(--text-main)] flex items-center gap-2">
+                    <span class="w-1.5 h-1.5 bg-purple-500 rounded-full"></span> 
+                    拟引用参考文献
+                </h2>
+                <span id="fileCountBadge" class="text-[10px] bg-[var(--input-bg)] px-2 py-0.5 rounded text-[var(--text-muted)]">0 个文件</span>
+            </div>
+            
+            <div class="glass-panel h-[750px] flex flex-col p-4">
+                <!-- 拖拽上传区 -->
+                <div id="dropZone" class="upload-zone h-32 rounded-lg flex flex-col items-center justify-center cursor-pointer mb-4 shrink-0 group transition-all">
+                    <svg class="w-8 h-8 text-[var(--text-muted)] mb-2 group-hover:text-cyan-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+                    <p class="text-sm text-[var(--text-main)] font-medium">点击或拖拽 PDF 文献至此</p>
+                    <p class="text-xs text-[var(--text-muted)] mt-1">支持批量上传 • 自动文本提取</p>
+                    <input type="file" id="fileInput" accept=".pdf" multiple class="hidden">
+                </div>
+
+                <!-- 文件列表容器 -->
+                <div id="fileListContainer" class="flex-1 overflow-y-auto pr-2 space-y-2">
+                    <!-- 空状态提示 -->
+                    <div id="emptyState" class="h-full flex flex-col items-center justify-center text-[var(--text-muted)] opacity-60">
+                        <span class="text-4xl mb-2">📂</span>
+                        <p class="text-xs">暂无文献，请上传以开始研判</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 操作栏 -->
+    <div class="w-full max-w-7xl flex justify-center mb-16 gap-6">
+        <button onclick="startAnalysis()" id="analyzeBtn" class="cyber-btn px-10 py-4 rounded-lg font-bold tracking-widest shadow-lg flex items-center gap-2 text-lg">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+            启动 Gemini 综合研判
+        </button>
+        
+        <button onclick="startDeepSearch()" id="deepSearchBtn" class="search-btn px-10 py-4 rounded-lg font-bold tracking-widest shadow-lg flex items-center gap-2 text-lg">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            AI 深度全网检索
+        </button>
+    </div>
+
+    <!-- 结果展示区 -->
+    <section id="resultsSection" class="w-full max-w-7xl hidden space-y-8 pb-20">
+        
+        <!-- 全网检索结果 -->
+        <div id="webSearchResultsWrapper" class="hidden space-y-4">
+             <div class="flex items-center gap-4 border-b border-[var(--glass-border)] pb-4">
+                <h2 class="text-2xl font-bold text-[var(--text-main)]">AI 全网文献推荐</h2>
+                <div class="px-3 py-1 rounded bg-orange-500/10 border border-orange-500/20 text-orange-400 text-xs flex items-center gap-1">
+                    <span class="gemini-sparkle">🌐</span> Powered by Google Search
+                </div>
+            </div>
+            <div id="webResultsContainer" class="grid grid-cols-1 gap-6"></div>
+        </div>
+
+        <!-- 评审报告 -->
+        <div id="analysisResultsWrapper" class="hidden space-y-4">
+             <div class="flex items-center gap-4 border-b border-[var(--glass-border)] pb-4">
+                <h2 class="text-2xl font-bold text-[var(--text-main)]">分析评审报告</h2>
+                <div class="px-3 py-1 rounded bg-purple-500/10 border border-purple-500/20 text-purple-400 text-xs flex items-center gap-1">
+                    <span class="gemini-sparkle">✨</span> Generated by Gemini 2.5 Flash
+                </div>
+            </div>
+            <div id="resultsContainer" class="grid grid-cols-1 gap-8"></div>
+        </div>
+        
+    </section>
+
+    <!-- JavaScript 逻辑 -->
+    <script>
+        // --- 0. API Key Management (UI Based) ---
+        let apiKey = localStorage.getItem('gemini_api_key') || "";
+        const apiKeyModal = document.getElementById('apiKeyModal');
+        const modalInput = document.getElementById('modalApiKeyInput');
+
+        // Check key on load
+        if (!apiKey) {
+            apiKeyModal.classList.remove('hidden');
+        }
+
+        function saveApiKey() {
+            const val = modalInput.value.trim();
+            if (!val) {
+                alert("请输入有效的 API Key");
+                return;
+            }
+            apiKey = val;
+            localStorage.setItem('gemini_api_key', val);
+            apiKeyModal.classList.add('hidden');
+            alert("API Key 已保存！现在您可以开始使用了。");
+        }
+
+        function resetApiKey() {
+            localStorage.removeItem('gemini_api_key');
+            apiKey = "";
+            location.reload();
+        }
+
+        // Generic Gemini API Call Function
+        async function callGemini(prompt, useSearch = false) {
+            if (!apiKey) {
+                apiKeyModal.classList.remove('hidden');
+                throw new Error("Missing API Key");
+            }
+
+            try {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+                
+                const payload = {
+                    contents: [{ parts: [{ text: prompt }] }]
+                };
+
+                if (useSearch) {
+                    payload.tools = [{ "google_search": {} }];
+                }
+
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    if (response.status === 400 || response.status === 403) {
+                        alert("API Key 无效或过期，请重置 Key。");
+                        apiKeyModal.classList.remove('hidden');
+                    }
+                    throw new Error(`API Error: ${response.statusText}`);
+                }
+
+                const data = await response.json();
+                return data.candidates?.[0]?.content?.parts?.[0]?.text;
+            } catch (error) {
+                console.error("Gemini API Error:", error);
+                throw error;
+            }
+        }
+
+        // --- 1. UI Logic (Theme, Tabs) ---
+        const htmlEl = document.documentElement;
+        const sunIcon = document.getElementById('sunIcon');
+        const moonIcon = document.getElementById('moonIcon');
+        const themeLabel = document.getElementById('themeLabel');
+
+        function toggleTheme() {
+            const currentTheme = htmlEl.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            htmlEl.setAttribute('data-theme', newTheme);
+            updateThemeIcons(newTheme);
+        }
+
+        function updateThemeIcons(theme) {
+            if (theme === 'dark') {
+                sunIcon.classList.add('hidden');
+                moonIcon.classList.remove('hidden');
+                themeLabel.innerText = "深色模式";
+            } else {
+                sunIcon.classList.remove('hidden');
+                moonIcon.classList.add('hidden');
+                themeLabel.innerText = "浅色模式";
+            }
+        }
+
+        let contextMode = 'text'; 
+        let draftPdfText = ""; 
+
+        function switchContextMode(mode) {
+            contextMode = mode;
+            document.getElementById('tabText').classList.toggle('active', mode === 'text');
+            document.getElementById('tabFile').classList.toggle('active', mode === 'file');
+            
+            if (mode === 'text') {
+                document.getElementById('contextTextMode').classList.remove('hidden');
+                document.getElementById('contextFileMode').classList.add('hidden');
+            } else {
+                document.getElementById('contextTextMode').classList.add('hidden');
+                document.getElementById('contextFileMode').classList.remove('hidden');
+            }
+        }
+
+        // --- 2. File Handling Logic ---
+        let filesStore = []; 
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const fileListContainer = document.getElementById('fileListContainer');
+        const emptyState = document.getElementById('emptyState');
+        const fileCountBadge = document.getElementById('fileCountBadge');
+        
+        const draftDropZone = document.getElementById('draftDropZone');
+        const draftInput = document.getElementById('draftInput');
+        const draftFileName = document.getElementById('draftFileName');
+        const draftStatus = document.getElementById('draftStatus');
+
+        setupDropZone(dropZone, fileInput, (files) => handleFiles(files));
+        setupDropZone(draftDropZone, draftInput, (files) => handleDraftFile(files));
+
+        function setupDropZone(zone, input, handler) {
+            zone.addEventListener('click', () => input.click());
+            input.addEventListener('change', (e) => handler(e.target.files));
+            zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('dragover'); });
+            zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+            zone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                zone.classList.remove('dragover');
+                handler(e.dataTransfer.files);
+            });
+        }
+
+        async function handleFiles(fileList) {
+            if (fileList.length > 0) emptyState.style.display = 'none';
+            for (let file of fileList) {
+                if (file.type !== 'application/pdf') continue;
+                const fileId = Date.now() + Math.random().toString(36).substr(2, 9);
+                const fileObj = { id: fileId, name: file.name, file: file, text: '', status: 'loading' };
+                filesStore.push(fileObj);
+                renderFileCard(fileObj);
+                try {
+                    const text = await parsePDF(file);
+                    fileObj.text = text;
+                    fileObj.status = 'parsed';
+                    updateFileCardStatus(fileId, 'ready');
+                } catch (err) {
+                    fileObj.status = 'error';
+                    updateFileCardStatus(fileId, 'error');
+                }
+            }
+            updateFileCount();
+        }
+
+        async function handleDraftFile(fileList) {
+            if (fileList.length === 0) return;
+            const file = fileList[0];
+            if (file.type !== 'application/pdf') { alert("请上传 PDF 文件"); return; }
+            draftFileName.innerText = "正在解析: " + file.name;
+            draftStatus.classList.add('hidden');
+            try {
+                const text = await parsePDF(file);
+                draftPdfText = text;
+                draftFileName.innerText = file.name;
+                draftStatus.innerHTML = '<span class="text-green-500">✓ 已解析</span>';
+                draftStatus.classList.remove('hidden');
+            } catch (error) {
+                console.error(error);
+                draftFileName.innerText = "解析失败";
+                draftStatus.innerHTML = '<span class="text-red-500">✗ 错误</span>';
+                draftStatus.classList.remove('hidden');
+            }
+        }
+
+        async function parsePDF(file) {
+            const arrayBuffer = await file.arrayBuffer();
+            const pdf = await pdfjsLib.getDocument(arrayBuffer).promise;
+            let fullText = "";
+            const maxPages = Math.min(pdf.numPages, 10);
+            for (let i = 1; i <= maxPages; i++) {
+                const page = await pdf.getPage(i);
+                const textContent = await page.getTextContent();
+                const pageText = textContent.items.map(item => item.str).join(' ');
+                fullText += pageText + " ";
+            }
+            return fullText;
+        }
+
+        function renderFileCard(fileObj) {
+            const div = document.createElement('div');
+            div.id = `card-${fileObj.id}`;
+            div.className = "file-item rounded-lg p-3 flex items-center justify-between group";
+            div.innerHTML = `
+                <div class="flex items-center gap-3 overflow-hidden">
+                    <div class="w-8 h-8 rounded bg-red-500/20 text-red-500 flex items-center justify-center shrink-0">
+                        <span class="text-xs font-bold">PDF</span>
+                    </div>
+                    <div class="flex flex-col min-w-0">
+                        <span class="text-sm text-[var(--text-main)] truncate font-medium">${fileObj.name}</span>
+                        <div class="flex items-center gap-2 mt-0.5" id="status-${fileObj.id}">
+                            <div class="w-24 h-1 bg-[var(--text-muted)] rounded-full overflow-hidden opacity-30">
+                                <div class="h-full bg-cyan-400 animate-pulse w-1/2"></div>
+                            </div>
+                            <span class="text-[10px] text-[var(--text-muted)]">提取中...</span>
+                        </div>
+                    </div>
+                </div>
+                <button onclick="removeFile('${fileObj.id}')" class="text-[var(--text-muted)] hover:text-red-500 transition-colors p-1">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            `;
+            fileListContainer.appendChild(div);
+        }
+
+        function updateFileCardStatus(id, status) {
+            const statusContainer = document.querySelector(`#card-${id} #status-${id}`);
+            if (!statusContainer) return;
+            if (status === 'ready') statusContainer.innerHTML = `<span class="text-[10px] text-green-500 flex items-center gap-1">✓ 就绪</span>`;
+            else if (status === 'error') statusContainer.innerHTML = `<span class="text-[10px] text-red-500">失败</span>`;
+            else if (status === 'analyzing') statusContainer.innerHTML = `<span class="text-[10px] text-purple-400 flex items-center gap-1 animate-pulse">Gemini 思考中...</span>`;
+        }
+
+        window.removeFile = function(id) {
+            filesStore = filesStore.filter(f => f.id !== id);
+            document.getElementById(`card-${id}`).remove();
+            if (filesStore.length === 0) emptyState.style.display = 'flex';
+            updateFileCount();
+        };
+
+        function updateFileCount() {
+            fileCountBadge.innerText = `${filesStore.length} 个文件`;
+        }
+
+        // --- 3. AI Feature Logic ---
+
+        async function optimizeKeywords() {
+            const title = document.getElementById('paperTitleInput').value.trim();
+            const point = document.getElementById('pointInput').value.trim();
+            const keywordsInput = document.getElementById('keywordsInput');
+            const loader = document.getElementById('keywordsLoader');
+            const btn = document.getElementById('optimizeBtn');
+
+            if (!title && !point) { alert("请先输入论文题目或核心观点。"); return; }
+
+            loader.classList.remove('hidden');
+            btn.classList.add('opacity-50', 'pointer-events-none');
+
+            const prompt = `Task: Suggest 5 academic keywords (semicolons separated) for a paper titled "${title}" with core argument "${point}". Output format: key1; key2; ...`;
+
+            try {
+                const result = await callGemini(prompt);
+                keywordsInput.value = result.replace(/\*\*/g, '').trim();
+            } catch (error) {
+                // Alert handled in callGemini
+            } finally {
+                loader.classList.add('hidden');
+                btn.classList.remove('opacity-50', 'pointer-events-none');
+            }
+        }
+
+        async function startDeepSearch() {
+            const title = document.getElementById('paperTitleInput').value.trim();
+            const keywords = document.getElementById('keywordsInput').value.trim();
+            const point = document.getElementById('pointInput').value.trim();
+            
+            if (!title || !keywords || !point) { alert("请填写题目、关键词和核心观点。"); return; }
+
+            const resultsSection = document.getElementById('resultsSection');
+            const webWrapper = document.getElementById('webSearchResultsWrapper');
+            const webContainer = document.getElementById('webResultsContainer');
+            const btn = document.getElementById('deepSearchBtn');
+            const originalText = btn.innerHTML;
+
+            resultsSection.classList.remove('hidden');
+            webWrapper.classList.remove('hidden');
+            webContainer.innerHTML = '';
+            btn.disabled = true;
+            btn.innerHTML = `<span class="searching-loader mr-2"></span> 检索中...`;
+            
+            setTimeout(() => { resultsSection.scrollIntoView({ behavior: 'smooth' }); }, 100);
+
+            const prompt = `
+            Role: Researcher.
+            Task: Find 3 academic papers supporting: "${point}".
+            Context: Title "${title}", Keywords "${keywords}".
+            
+            Output JSON:
+            [
+                {
+                    "title": "Paper Title",
+                    "source": "Journal/Conf",
+                    "excerpt": "Quote...",
+                    "score": 9.5,
+                    "reason": "中文推荐理由...",
+                    "url": "https://doi.org/..."
+                }
+            ]
+            `;
+
+            try {
+                const rawResult = await callGemini(prompt, true);
+                let jsonStr = rawResult.trim().replace(/^```json/, '').replace(/^```/, '').replace(/```$/, '');
+                const results = JSON.parse(jsonStr);
+                
+                if (Array.isArray(results)) {
+                    results.forEach(paper => {
+                        webContainer.insertAdjacentHTML('beforeend', createWebResultCard(paper));
+                    });
+                } else {
+                    webContainer.innerHTML = '<div class="text-[var(--text-muted)] p-4">格式异常，请重试。</div>';
+                }
+            } catch (error) {
+                webContainer.innerHTML = '<div class="text-red-500 p-4">检索失败，请重试。</div>';
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+            }
+        }
+
+        function createWebResultCard(paper) {
+            const scoreColor = paper.score >= 8 ? '#0aff0a' : (paper.score >= 6 ? '#ffaa00' : '#ff0055');
+            // Try to find a link, prefer DOI
+            const link = paper.url || (paper.doi ? `https://doi.org/${paper.doi}` : null);
+            const linkHtml = link ? 
+                `<a href="${link}" target="_blank" class="text-xs text-cyan-400 hover:text-cyan-300 underline mt-2 inline-block flex items-center gap-1">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                    直达文献 (DOI/Link)
+                </a>` : '';
+
+            return `
+            <div class="glass-panel p-6 flex flex-col relative overflow-hidden transition hover:bg-[var(--input-bg)]">
+                <div class="absolute top-0 left-0 w-1 h-full" style="background-color: ${scoreColor}"></div>
+                <div class="flex justify-between items-start mb-2">
+                    <div class="pr-4">
+                        <h3 class="text-lg font-bold text-[var(--text-main)] leading-tight">${paper.title}</h3>
+                        <div class="text-xs text-[var(--primary-color)] mt-1 font-medium">${paper.source || '学术来源'}</div>
+                    </div>
+                    <div class="flex flex-col items-end shrink-0">
+                        <span class="text-xl font-bold font-mono" style="color: ${scoreColor}">${paper.score}</span>
+                        <span class="text-[10px] text-[var(--text-muted)]">AI 评分</span>
+                    </div>
+                </div>
+                <div class="bg-[var(--input-bg)] p-3 rounded text-sm text-[var(--text-muted)] italic mb-3 border border-[var(--glass-border)]">"${paper.excerpt}"</div>
+                <div class="text-xs text-[var(--text-main)]"><span class="font-bold text-[var(--text-muted)] mr-1">推荐理由:</span> ${paper.reason}</div>
+                ${linkHtml}
+            </div>`;
+        }
+
+        async function startAnalysis() {
+            const title = document.getElementById('paperTitleInput').value.trim();
+            const keywords = document.getElementById('keywordsInput').value.trim();
+            const point = document.getElementById('pointInput').value.trim();
+            
+            let contextData = "";
+            if (contextMode === 'text') {
+                contextData += `[Up]: ${document.getElementById('precedingInput').value}\n[Down]: ${document.getElementById('followingInput').value}`;
+            } else if (contextMode === 'file') {
+                contextData += `[Draft]: ${draftPdfText.substring(0, 15000)}...`;
+            }
+
+            if (!title || !keywords || !point) { alert("请完善必填信息。"); return; }
+            if (filesStore.length === 0) { alert("请上传参考文献。"); return; }
+
+            const resultsSection = document.getElementById('resultsSection');
+            const analysisWrapper = document.getElementById('analysisResultsWrapper');
+            const resultsContainer = document.getElementById('resultsContainer');
+            const analyzeBtn = document.getElementById('analyzeBtn');
+            
+            resultsSection.classList.remove('hidden');
+            analysisWrapper.classList.remove('hidden');
+            resultsContainer.innerHTML = ''; 
+            analyzeBtn.disabled = true;
+            analyzeBtn.innerHTML = `正在分析...`;
+            
+            setTimeout(() => { resultsSection.scrollIntoView({ behavior: 'smooth' }); }, 100);
+
+            for (let i = 0; i < filesStore.length; i++) {
+                const fileObj = filesStore[i];
+                updateFileCardStatus(fileObj.id, 'analyzing');
+                try {
+                    const analysis = await analyzeFileWithGemini(title, keywords, point, contextData, fileObj.text);
+                    resultsContainer.insertAdjacentHTML('beforeend', createResultCardHTML(fileObj, analysis));
+                    updateFileCardStatus(fileObj.id, 'ready');
+                    // Animate circle
+                    setTimeout(() => {
+                        const circle = document.getElementById(`circle-${fileObj.id}`);
+                        if(circle) circle.style.strokeDashoffset = 251.2 - (analysis.score / 10) * 251.2;
+                    }, 100);
+                } catch (error) {
+                    resultsContainer.insertAdjacentHTML('beforeend', `<div class="glass-panel p-4 text-red-500 text-sm">分析失败: ${error.message}</div>`);
+                    updateFileCardStatus(fileObj.id, 'error');
+                }
+            }
+            analyzeBtn.disabled = false;
+            analyzeBtn.innerHTML = `启动 Gemini 综合研判`;
+        }
+
+        async function analyzeFileWithGemini(title, keywords, point, context, docText) {
+            const prompt = `
+            Role: Academic Editor.
+            Task: Analyze ref text vs user argument.
+            User: Title "${title}", Keywords "${keywords}", Arg "${point}", Context "${context}".
+            Ref Text: "${docText.substring(0, 25000)}..."
+            Output JSON: { "score": 9.0, "excerpts": [{"tag": "Data", "text": "..."}], "pros": ["中文理由1"], "cons": ["中文理由2"] }
+            `;
+            const raw = await callGemini(prompt);
+            return JSON.parse(raw.trim().replace(/^```json/, '').replace(/^```/, '').replace(/```$/, ''));
+        }
+
+        function createResultCardHTML(fileObj, analysis) {
+            const scoreColor = analysis.score >= 8 ? '#0aff0a' : (analysis.score >= 6 ? '#ffaa00' : '#ff0055');
+            const scoreClass = analysis.score >= 8 ? 'text-green-500' : (analysis.score >= 6 ? 'text-yellow-500' : 'text-red-500');
+            const verdict = analysis.score >= 8 ? '高度契合' : (analysis.score >= 6 ? '中度相关' : '低相关性');
+            
+            const excerpts = analysis.excerpts.map(ex => `
+                <div class="mb-3 last:mb-0">
+                    <span class="text-[10px] px-2 py-0.5 rounded bg-[var(--primary-color)] bg-opacity-10 text-[var(--primary-color)] border border-[var(--primary-color)] border-opacity-20 mr-2 uppercase tracking-wider">${ex.tag}</span>
+                    <span class="text-sm text-[var(--text-main)] italic opacity-90 leading-relaxed">"${ex.text}"</span>
+                </div>`).join('');
+
+            return `
+            <div class="result-card glass-panel p-6 flex flex-col md:flex-row gap-6 relative overflow-hidden">
+                <div class="absolute left-0 top-0 bottom-0 w-1" style="background-color: ${scoreColor}"></div>
+                <div class="md:w-1/4 flex flex-col items-center justify-center border-b md:border-b-0 md:border-r border-[var(--glass-border)] pb-4 md:pb-0 md:pr-4 shrink-0">
+                    <div class="relative w-24 h-24 mb-3">
+                        <svg class="w-full h-full" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" stroke="var(--input-bg)" stroke-width="6" fill="transparent"></circle><circle id="circle-${fileObj.id}" class="score-circle" cx="50" cy="50" r="40" stroke="${scoreColor}" stroke-width="6" fill="transparent" stroke-dasharray="251.2" stroke-dashoffset="251.2"></circle></svg>
+                        <div class="absolute inset-0 flex items-center justify-center text-2xl font-bold ${scoreClass}">${analysis.score}</div>
+                    </div>
+                    <div class="px-3 py-1 rounded-full border border-[var(--glass-border)] bg-[var(--input-bg)] text-sm ${scoreClass} font-bold tracking-widest">${verdict}</div>
+                    <div class="mt-2 text-[10px] text-[var(--text-muted)] truncate w-full text-center" title="${fileObj.name}">${fileObj.name}</div>
+                </div>
+                <div class="flex-1 space-y-4">
+                    <div class="bg-[var(--card-inner-bg)] p-4 rounded-lg border border-[var(--glass-border)]">
+                        <h4 class="text-xs text-[var(--text-muted)] font-bold mb-3 flex items-center gap-2">原文关键摘录</h4>
+                        <div>${excerpts}</div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div><h4 class="text-xs text-green-500 font-bold mb-2">▲ 契合度提升因素</h4><ul class="text-xs text-[var(--text-muted)] space-y-2 reason-list">${analysis.pros.map(p=>`<li>${p}</li>`).join('')}</ul></div>
+                        <div><h4 class="text-xs text-red-500 font-bold mb-2">▼ 潜在风险 / 差异</h4><ul class="text-xs text-[var(--text-muted)] space-y-2 reason-list">${analysis.cons.map(c=>`<li>${c}</li>`).join('')}</ul></div>
+                    </div>
+                    <div class="pt-4 mt-2 border-t border-[var(--glass-border)] flex gap-3 flex-wrap">
+                        <button id="btn-cite-${fileObj.id}" onclick="generateCitation('${fileObj.id}')" class="secondary-btn px-3 py-1.5 rounded text-xs flex items-center gap-1">📋 提取引用格式</button>
+                        <button id="btn-draft-${fileObj.id}" onclick="draftParagraph('${fileObj.id}')" class="secondary-btn px-3 py-1.5 rounded text-xs flex items-center gap-1">✍️ 生成引用示例</button>
+                    </div>
+                    <div id="output-cite-${fileObj.id}" class="expand-content bg-[var(--input-bg)] rounded text-xs text-[var(--text-muted)] p-3 mt-2 font-mono"><div id="content-cite-${fileObj.id}"></div></div>
+                    <div id="output-draft-${fileObj.id}" class="expand-content bg-[var(--input-bg)] rounded text-sm text-[var(--text-main)] p-3 mt-2 leading-relaxed"><div id="content-draft-${fileObj.id}"></div></div>
+                </div>
+            </div>`;
+        }
+
+        async function generateCitation(fileId) {
+            const fileObj = filesStore.find(f => f.id === fileId);
+            const contentArea = document.getElementById(`content-cite-${fileId}`);
+            if (contentArea.innerText.trim()) { document.getElementById(`output-cite-${fileId}`).classList.toggle('open'); return; }
+            const btn = document.getElementById(`btn-cite-${fileId}`);
+            btn.innerHTML = `生成中...`; btn.disabled = true;
+            try {
+                const res = await callGemini(`Extract BibTeX and APA from: "${fileObj.text.substring(0,3000)}"`);
+                contentArea.innerHTML = res.replace(/\n/g, '<br>');
+                document.getElementById(`output-cite-${fileId}`).classList.add('open');
+            } catch(e) {} finally { btn.innerHTML = `📋 提取引用格式`; btn.disabled = false; }
+        }
+
+        async function draftParagraph(fileId) {
+            const fileObj = filesStore.find(f => f.id === fileId);
+            const contentArea = document.getElementById(`content-draft-${fileId}`);
+            if (contentArea.innerText.trim()) { document.getElementById(`output-draft-${fileId}`).classList.toggle('open'); return; }
+            const btn = document.getElementById(`btn-draft-${fileId}`);
+            btn.innerHTML = `生成中...`; btn.disabled = true;
+            const point = document.getElementById('pointInput').value;
+            try {
+                const res = await callGemini(`Write academic discussion paragraph (Chinese). Arg: "${point}". Ref: "${fileObj.text.substring(0,5000)}"`);
+                contentArea.innerHTML = res.replace(/\n/g, '<br>');
+                document.getElementById(`output-draft-${fileId}`).classList.add('open');
+            } catch(e) {} finally { btn.innerHTML = `✍️ 生成引用示例`; btn.disabled = false; }
+        }
+    </script>
+</body>
+</html>
